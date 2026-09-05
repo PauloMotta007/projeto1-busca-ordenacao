@@ -12,7 +12,8 @@ struct coordenada2d{
 
 struct Cinema{
     string nome;
-    int id_cinema, id_filme;
+    int id_cinema;
+    vector<int> id_filme;
     double preco;
     coordenada2d posicao;
 };
