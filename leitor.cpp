@@ -57,3 +57,70 @@ bool carregarTitulos(const std::string &caminho){
     }
     return true;
 }
+std::string remocao_espacos(const std::string &s){
+    if(s.empty()) return "";
+    int inicio = 0;
+    while(inicio < s.size() && (s[inicio] == ' ' || s[inicio] == '\n' || s[inicio] == '\t')){
+    inicio++;
+    }
+    if(inicio == s.size()) return "";
+    int fim = s.size() - 1;
+    while(fim >= inicio && (s[fim] == ' ' || s[fim] == '\n' || s[fim] == '\t')){
+        fim--;
+    }
+    std::string resultado = s.substr(inicio, fim - inicio + 1);
+    if(resultado == "\\N")
+        return "";
+
+    return resultado;
+}
+double converte_double(std:: string info){
+    info = remocao_espacos(info);
+    if(info.empty() || info == "\\N")
+        return -1.0;
+    return stod(info);
+}
+bool carregarCinemas(const std::string &caminho){
+    std:: ifstream arquivo(caminho);
+    if(!arquivo.is_open()){
+        std:: cerr << "Falha ao abrir o arquivo: " << caminho << "\n";
+        return false;
+    }
+    std:: string linha;
+    if(!std::getline(arquivo,linha)){
+        std::cerr << "Arquivo " << caminho << " vazio\n";
+        return false;
+    }
+    while(std::getline(arquivo,linha)){
+        if(linha.empty())
+            continue;
+        std::stringstream ss(linha);
+        std::string Cinema_ID, Nome_do_Cinema, Coordenada_X, Coordenada_Y, Preço_Ingresso, Filmes_Em_Exibição;
+        std::getline(ss, Cinema_ID, ',');
+        std::getline(ss, Nome_do_Cinema, ',');
+        std::getline(ss, Coordenada_X, ',');
+        std::getline(ss, Coordenada_Y, ',');
+        std::getline(ss, Preço_Ingresso, ',');
+        //std::getline(ss, Filmes_Em_Exibição, ',');
+        Cinema c;
+        Cinema_ID = remocao_espacos(Cinema_ID);
+        if(Cinema_ID.size() > 2 && Cinema_ID.rfind("cc", 0) == 0){
+            c.id_cinema = std::stoi(Cinema_ID.substr(2));
+        }else{
+            c.id_cinema = -1;
+        }
+        c.nome = remocao_espacos(Nome_do_Cinema);
+        c.posicao.x = converte_double(Coordenada_X);
+        c.posicao.y = converte_double(Coordenada_Y);
+        c.preco = converte_double(Preço_Ingresso);
+        while(std::getline(ss, Filmes_Em_Exibição, ',')){
+            Filmes_Em_Exibição = remocao_espacos(Filmes_Em_Exibição);
+            if(Filmes_Em_Exibição.size() > 2 && Filmes_Em_Exibição.rfind("tt", 0) == 0){
+                int id_filme = std::stoi(Filmes_Em_Exibição.substr(2));
+                c.id_filme.push_back(id_filme);
+            }
+        }
+        banco_cinemas.push_back(c);
+    }
+    return true;
+}
