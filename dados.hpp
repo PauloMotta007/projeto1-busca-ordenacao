@@ -20,6 +20,7 @@ struct Cinema{
 struct Titulo{
     int id;
     string titulo;
+    string tipo;
     string primary_titulo;
     int ano, duracao;
     vector<string> genero;
