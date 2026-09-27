@@ -3,7 +3,7 @@
 
 TabelaHashFilmes::TabelaHashFilmes(size_t cap)
     : capacidade(cap), total_elementos(0){
-        tabela.resize(0);
+        tabela.resize(capacidade, nullptr);
     }
 
 
@@ -79,13 +79,14 @@ const std::vector<int> *TabelaHashFilmes::buscar(const std::string &chave) const
 }
 
 void TabelaHashFilmes::construirIndice() {
-    // Percorre todos os filmes carregados
-    for (size_t i = 0; i < banco_titulos.size(); ++i) {
-        // Verifica o vetor de gênero de todos os filmes
-        for (size_t j = 0; j < banco_titulos[i].genero.size(); ++j) {
-            std::string genero = banco_titulos[i].genero[j];
-            
-            // Insere na tabela a chave e o índice do filme no vetor 'banco_titulos'
+    for (size_t i = 0; i < banco_titulos.size(); i++) {
+        const Titulo &t = banco_titulos[i];
+        //inserindo por tipo
+        if (!t.tipo.empty()) {
+            inserir(t.tipo, static_cast<int>(i));
+        }
+        //inserindo por genero
+        for (const std::string &genero : t.genero) {
             if (!genero.empty()) {
                 inserir(genero, static_cast<int>(i));
             }
