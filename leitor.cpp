@@ -42,6 +42,7 @@ bool carregarTitulos(const std::string &caminho){
         }else{
             t.id = -1;
         }
+        t.tipo = titleType;
         t.titulo = originalTitle;
         t.primary_titulo = primaryTitle;
         t.ano = converte_para_inteiro(startYear);
