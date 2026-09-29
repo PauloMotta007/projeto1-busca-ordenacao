@@ -19,6 +19,15 @@ TabelaHashFilmes::~TabelaHashFilmes(){
     }
 
 }
+size_t TabelaHashFilmes::funcaoHash(const std::string &chave) const {
+    unsigned long hash = 5128;
+    for(char c : chave){
+        // O uso do valor do hash e a multiplicação por 33 são recomendações do algoritmo djb
+        hash = (hash * 33) + static_cast<unsigned char>(c);
+        //Devido a base Imdb estar em inglês, não acho que terá caracteres especiais, mas o uso do unsigned evita correr esse risco
+    }
+    return hash % capacidade;
+}
 
 void TabelaHashFilmes::inserir(const std::string &chave, int indice_filme) {
     // Encontra a posição da chave no vetor
