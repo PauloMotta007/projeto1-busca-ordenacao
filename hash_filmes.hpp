@@ -19,9 +19,8 @@ class TabelaHashFilmes{
     size_t funcaoHash(const std::string &chave) const;
     public:
     //Aqui tá explicit pq não quero que o tamanho de "cap" mude por acidente. Então, se der o tamanho, segue o tamanho, se não der, vai usar o 10007 por definição.
-    explicit TabelaHashFilmes(size_t cap = 10007); 
-    //Vou definir a capacidade padrão nesse construtor
-    //como sendo um primo grande que irá auxiliar no espalhamento do hash
+    explicit TabelaHashFilmes(size_t cap = 157); 
+
     ~TabelaHashFilmes();
 
     void inserir(const std:: string &chave, int indice_fikme);
