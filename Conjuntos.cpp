@@ -1,4 +1,4 @@
-#include<vector>
+#include "Conjuntos.hpp"
 
 std::vector<int> intersecao(const std::vector<int> &a, const std::vector<int> &b){
     std::vector<int> resultante;
