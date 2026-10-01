@@ -1,30 +1,78 @@
 #include "arvore_busca.hpp"
 #include "dados.hpp"
-#include <algorithm>
 
-// Construtor
-ArvoreIntervaloFilmes::ArvoreIntervaloFilmes() {}
+// Construtor de nos
+NoArvore::NoArvore(int c, int indice) : chave(c), esquerda(nullptr), direita(nullptr) {
+    indices_filmes.push_back(indice);
+}
 
-// Insere ordenadamente na árvore mantendo os índices de filmes
-void ArvoreIntervaloFilmes::inserir(int chave, int indice_filme) {
-    std::vector<int> &vetor_indices = indice_arvore[chave];
+// Construtor da raiz da arvore
+ArvoreIntervaloFilmes::ArvoreIntervaloFilmes() : raiz(nullptr) {}
+
+// Destrutor
+ArvoreIntervaloFilmes::~ArvoreIntervaloFilmes() {
+    if (raiz == nullptr) return;
     
-    // Verifica se existe uma chave duplicada
-    bool encontrado = false;
-    for (int id : vetor_indices) {
-        if (id == indice_filme) {
-            encontrado = true;
-            break;
+    std::vector<NoArvore*> pilha;
+    pilha.push_back(raiz);
+
+    while (!pilha.empty()) {
+        NoArvore* atual = pilha.back();
+        pilha.pop_back();
+
+        if (atual->esquerda != nullptr) {
+            pilha.push_back(atual->esquerda);
         }
-    }
-    if (!encontrado) {
-        vetor_indices.push_back(indice_filme);
+        if (atual->direita != nullptr) {
+            pilha.push_back(atual->direita);
+        }
+        delete atual;
     }
 }
 
-// Constrói o índice com base no ano
+// Insercao na arvore
+void ArvoreIntervaloFilmes::inserir(int chave, int indice_filme) {
+    if (raiz == nullptr) {
+        raiz = new NoArvore(chave, indice_filme);
+        return;
+    }
+
+    NoArvore* atual = raiz;
+    while (true) {
+        if (chave < atual->chave) {
+            if (atual->esquerda == nullptr) {
+                atual->esquerda = new NoArvore(chave, indice_filme);
+                break;
+            }
+            atual = atual->esquerda;
+        } else if (chave > atual->chave) {
+            if (atual->direita == nullptr) {
+                atual->direita = new NoArvore(chave, indice_filme);
+                break;
+            }
+            atual = atual->direita;
+        } else {
+            // Verifica chave duplicada
+            bool encontrado = false;
+            size_t tamanho = atual->indices_filmes.size();
+            for (size_t i = 0; i < tamanho; ++i) {
+                if (atual->indices_filmes[i] == indice_filme) {
+                    encontrado = true;
+                    break;
+                }
+            }
+            if (!encontrado) {
+                atual->indices_filmes.push_back(indice_filme);
+            }
+            break;
+        }
+    }
+}
+
+// Constroi o indice com base no ano
 void ArvoreIntervaloFilmes::construirIndiceAno(const std::vector<Titulo> &banco_titulos) {
-    for (size_t i = 0; i < banco_titulos.size(); ++i) {
+    size_t total = banco_titulos.size();
+    for (size_t i = 0; i < total; ++i) {
         int ano = banco_titulos[i].ano; 
         if (ano > 0) {
             inserir(ano, static_cast<int>(i));
@@ -32,9 +80,10 @@ void ArvoreIntervaloFilmes::construirIndiceAno(const std::vector<Titulo> &banco_
     }
 }
 
-// Constrói o índice com base na duração
+// Constroi o indice com base na duracao
 void ArvoreIntervaloFilmes::construirIndiceDuracao(const std::vector<Titulo> &banco_titulos) {
-    for (size_t i = 0; i < banco_titulos.size(); ++i) {
+    size_t total = banco_titulos.size();
+    for (size_t i = 0; i < total; ++i) {
         int duracao = banco_titulos[i].duracao; 
         if (duracao > 0) {
             inserir(duracao, static_cast<int>(i));
@@ -42,40 +91,52 @@ void ArvoreIntervaloFilmes::construirIndiceDuracao(const std::vector<Titulo> &ba
     }
 }
 
-// Busca exata por um valor específico
+// Busca exata
 const std::vector<int>* ArvoreIntervaloFilmes::buscarExato(int valor) const {
-    auto it = indice_arvore.find(valor);
-    if (it != indice_arvore.end()) {
-        return &(it->second);
+    NoArvore* atual = raiz;
+    while (atual != nullptr) {
+        if (valor == atual->chave) {
+            return &(atual->indices_filmes);
+        } else if (valor < atual->chave) {
+            atual = atual->esquerda;
+        } else {
+            atual = atual->direita;
+        }
     }
     return nullptr;
 }
 
-// Busca por intervalo de dois valores
+// Busca por intervalo
 std::vector<int> ArvoreIntervaloFilmes::buscarIntervalo(int valor_min, int valor_max) const {
-    std::vector<int> resultados_combinados;
+    std::vector<int> resultado;
+    std::vector<NoArvore*> pilha;
+    NoArvore* atual = raiz;
 
-    // Percorre a árvore verificando cada elemento
-    for (auto it = indice_arvore.begin(); it != indice_arvore.end(); ++it) {
-        int chave = it->first;
+    while (atual != nullptr || !pilha.empty()) {
 
-        // Encerra o loop caso passe do valor máximo 
-        if (chave > valor_max) {
+        while (atual != nullptr) {
+            pilha.push_back(atual);
+            atual = atual->esquerda;
+        }
+
+        atual = pilha.back();
+        pilha.pop_back();
+
+        // Encerra caso passe do valor maximo
+        if (atual->chave > valor_max) {
             break;
         }
 
-        // Adiciona ao vetor caso esteja dentro do intervalo
-        if (chave >= valor_min) {
-            const std::vector<int> &indices_filmes = it->second;
-        
-            // Acumula os índices no vetor resultado
-            resultados_combinados.insert(
-                resultados_combinados.end(), 
-                indices_filmes.begin(), 
-                indices_filmes.end()
-            );
+        // Adiciona os indices caso esteja no intervalo
+        if (atual->chave >= valor_min) {
+            size_t tamanho = atual->indices_filmes.size();
+            for (size_t i = 0; i < tamanho; ++i) {
+                resultado.push_back(atual->indices_filmes[i]);
+            }
         }
+
+        atual = atual->direita;
     }
 
-    return resultados_combinados;
+    return resultado;
 }
