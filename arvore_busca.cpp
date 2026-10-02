@@ -52,7 +52,7 @@ void ArvoreIntervaloFilmes::inserir(int chave, int indice_filme) {
             }
             atual = atual->direita;
         } else {
-            // Verifica chave duplicada
+            // Verifica chave duplicada e insere no vetor caso seja
             bool encontrado = false;
             size_t tamanho = atual->indices_filmes.size();
             for (size_t i = 0; i < tamanho; ++i) {
@@ -107,6 +107,53 @@ const std::vector<int>* ArvoreIntervaloFilmes::buscarExato(int valor) const {
 }
 
 // Busca por intervalo
+std::vector<int> ArvoreIntervaloFilmes::buscarIntervalo(int valor_min, int valor_max) const {
+    std::vector<int> resultado;
+    std::vector<NoArvore*> pilha;
+    NoArvore* atual = raiz;
+
+    while (atual != nullptr || !pilha.empty()) {
+        // Desce pra esquerda eliminando valores menores que o minimo
+        while (atual != nullptr) {
+            if (atual->chave < valor_min) {
+                atual = atual->direita;
+            } else {
+                pilha.push_back(atual);
+                atual = atual->esquerda;
+            }
+        }
+
+        if (pilha.empty()) {
+            break;
+        }
+
+        atual = pilha.back();
+        pilha.pop_back();
+
+        // Encerra a busca caso ultrapasse o maximo
+        if (atual->chave > valor_max) {
+            break;
+        }
+
+        // Insere os valores no vetor resultado
+        size_t tamanho = atual->indices_filmes.size();
+        for (size_t i = 0; i < tamanho; ++i) {
+            resultado.push_back(atual->indices_filmes[i]);
+        }
+
+        atual = atual->direita;
+    }
+
+    return resultado;
+}
+
+
+
+
+
+
+
+
 std::vector<int> ArvoreIntervaloFilmes::buscarIntervalo(int valor_min, int valor_max) const {
     std::vector<int> resultado;
     std::vector<NoArvore*> pilha;
