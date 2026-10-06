@@ -159,3 +159,24 @@ std::vector<int> ArvoreBusca::buscarIntervalo(int valor_min, int valor_max) cons
 
     return resultado;
 }
+
+// Busca de valor exato ou sucessor mais proximo pra correcao de ids nos cinemas
+int ArvoreBusca::buscarSucessor(int valor) const {
+    NoArvore* atual = raiz;
+    int sucessor = -1;
+
+    while (atual != nullptr) {
+        if (atual->chave == valor) {
+            return atual->chave;            // Encontra o id exato
+        } 
+        else if (atual->chave > valor) {
+            sucessor = atual->chave;        // Encontra um sucessor valido  
+            atual = atual->esquerda;        // Tenta achar um valor ainda mais proximo a esquerda
+        } 
+        else {
+            atual = atual->direita;         // Se atual e menor, vai pra a direita
+        }
+    }
+
+    return sucessor;
+}

@@ -37,6 +37,8 @@ public:
     // Consulta filmes com base em um valor exato
     const std::vector<int>* buscarExato(int valor) const;
 
+    // Encontrar o id exato ou o sucessor
+    int buscarSucessor(int valor) const;
 };
 
 #endif
