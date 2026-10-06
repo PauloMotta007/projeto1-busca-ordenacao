@@ -12,7 +12,7 @@ ArvoreBusca::ArvoreBusca() : raiz(nullptr) {}
 // Destrutor
 ArvoreBusca::~ArvoreBusca() {
     if (raiz == nullptr) return;
-    
+   
     std::vector<NoArvore*> pilha;
     pilha.push_back(raiz);
 
@@ -115,9 +115,9 @@ std::vector<int> ArvoreBusca::buscarIntervalo(int valor_min, int valor_max) cons
     }
 
     // Limitacao para evitar limites e buscas desnecessarias
-    if (valor_min < 0) 
+    if (valor_min < 0)
         valor_min = 0;
-    if (valor_max > 2026) 
+    if (valor_max > 2026)
         valor_max = 2026;
 
     std::vector<NoArvore*> pilha;
