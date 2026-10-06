@@ -70,9 +70,8 @@ void ArvoreIntervaloFilmes::inserir(int chave, int indice_filme) {
 }
 
 // Constroi o indice com base no ano
-void ArvoreIntervaloFilmes::construirIndiceAno(const std::vector<Titulo> &banco_titulos) {
-    size_t total = banco_titulos.size();
-    for (size_t i = 0; i < total; ++i) {
+void ArvoreIntervaloFilmes::construirIndiceAno() {
+    for (size_t i = 0; i < banco_titulos.size(); ++i) {
         int ano = banco_titulos[i].ano; 
         if (ano > 0) {
             inserir(ano, static_cast<int>(i));
@@ -81,12 +80,11 @@ void ArvoreIntervaloFilmes::construirIndiceAno(const std::vector<Titulo> &banco_
 }
 
 // Constroi o indice com base na duracao
-void ArvoreIntervaloFilmes::construirIndiceDuracao(const std::vector<Titulo> &banco_titulos) {
-    size_t total = banco_titulos.size();
-    for (size_t i = 0; i < total; ++i) {
+void ArvoreIntervaloFilmes::construirIndiceDuracao() {
+    for (size_t i = 0; i < banco_titulos.size(); ++i) {
         int duracao = banco_titulos[i].duracao; 
         if (duracao > 0) {
-            inserir(duracao, static_cast<int>(i));
+            (duracao, static_cast<int>(i));
         }
     }
 }
@@ -107,10 +105,15 @@ const std::vector<int>* ArvoreIntervaloFilmes::buscarExato(int valor) const {
 }
 
 // Busca por intervalo
-std::vector<int> ArvoreIntervaloFilmes::buscarIntervalo(int valor_min, int valor_max) const {
+std::vector<int> ArvoreIntervaloFilmes::buscarIntervalo(int valor_min, int valor_max, char identificador) const {
     std::vector<int> resultado;
     std::vector<NoArvore*> pilha;
     NoArvore* atual = raiz;
+    if((identificador == 'A' || identificador == 'a') && valor_min < 1000)
+        valor_min = 1000;
+    if((identificador == 'D' || identificador == 'd') && valor_max > 1000)
+        valor_max = 1000;
+        
 
     while (atual != nullptr || !pilha.empty()) {
         // Desce pra esquerda eliminando valores menores que o minimo
@@ -121,10 +124,6 @@ std::vector<int> ArvoreIntervaloFilmes::buscarIntervalo(int valor_min, int valor
                 pilha.push_back(atual);
                 atual = atual->esquerda;
             }
-        }
-
-        if (pilha.empty()) {
-            break;
         }
 
         atual = pilha.back();

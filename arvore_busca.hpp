@@ -30,11 +30,11 @@ public:
     void inserir(int chave, int indice_filme);
 
     // Constroi o indice percorrendo o banco de titulos
-    void construirIndiceAno(const std::vector<Titulo> &banco_titulos);
-    void construirIndiceDuracao(const std::vector<Titulo> &banco_titulos);
+    void construirIndiceAno();
+    void construirIndiceDuracao();
 
     // Consulta filmes dentro de um intervalo
-    std::vector<int> buscarIntervalo(int valor_min, int valor_max) const;
+    std::vector<int> buscarIntervalo(int valor_min, int valor_max, char identificador) const;
 
     // Consulta filmes com base em um valor exato
     const std::vector<int>* buscarExato(int valor) const;
