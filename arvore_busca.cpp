@@ -7,10 +7,10 @@ NoArvore::NoArvore(int c, int indice) : chave(c), esquerda(nullptr), direita(nul
 }
 
 // Construtor da raiz da arvore
-ArvoreIntervaloFilmes::ArvoreIntervaloFilmes() : raiz(nullptr) {}
+ArvoreBusca::ArvoreBusca() : raiz(nullptr) {}
 
 // Destrutor
-ArvoreIntervaloFilmes::~ArvoreIntervaloFilmes() {
+ArvoreBusca::~ArvoreBusca() {
     if (raiz == nullptr) return;
     
     std::vector<NoArvore*> pilha;
@@ -31,7 +31,7 @@ ArvoreIntervaloFilmes::~ArvoreIntervaloFilmes() {
 }
 
 // Insercao na arvore
-void ArvoreIntervaloFilmes::inserir(int chave, int indice_filme) {
+void ArvoreBusca::inserir(int chave, int indice_filme) {
     if (raiz == nullptr) {
         raiz = new NoArvore(chave, indice_filme);
         return;
@@ -52,7 +52,7 @@ void ArvoreIntervaloFilmes::inserir(int chave, int indice_filme) {
             }
             atual = atual->direita;
         } else {
-            // Verifica chave duplicada e insere no vetor caso seja
+            // Verifica chave duplicada e insere no vetor
             bool encontrado = false;
             size_t tamanho = atual->indices_filmes.size();
             for (size_t i = 0; i < tamanho; ++i) {
@@ -69,30 +69,29 @@ void ArvoreIntervaloFilmes::inserir(int chave, int indice_filme) {
     }
 }
 
-// Constroi o indice com base no ano
-void ArvoreIntervaloFilmes::construirIndiceAno(const std::vector<Titulo> &banco_titulos) {
+// Construtor de indices
+void ArvoreBusca::construirIndices(ArvoreBusca& arvore_anos, ArvoreBusca& arvore_duracoes) {
     size_t total = banco_titulos.size();
     for (size_t i = 0; i < total; ++i) {
-        int ano = banco_titulos[i].ano; 
+        int ano = banco_titulos[i].ano;
         if (ano > 0) {
-            inserir(ano, static_cast<int>(i));
+            arvore_anos.inserir(ano, static_cast<int>(i));
         }
-    }
-}
 
-// Constroi o indice com base na duracao
-void ArvoreIntervaloFilmes::construirIndiceDuracao(const std::vector<Titulo> &banco_titulos) {
-    size_t total = banco_titulos.size();
-    for (size_t i = 0; i < total; ++i) {
-        int duracao = banco_titulos[i].duracao; 
+        int duracao = banco_titulos[i].duracao;
         if (duracao > 0) {
-            inserir(duracao, static_cast<int>(i));
+            arvore_duracoes.inserir(duracao, static_cast<int>(i));
         }
     }
 }
 
 // Busca exata
-const std::vector<int>* ArvoreIntervaloFilmes::buscarExato(int valor) const {
+const std::vector<int>* ArvoreBusca::buscarExato(int valor) const {
+    // Retorna nullptr em caso de valor absurdo
+    if (valor < 0 || valor > 2026) {
+        return nullptr;
+    }
+
     NoArvore* atual = raiz;
     while (atual != nullptr) {
         if (valor == atual->chave) {
@@ -107,13 +106,24 @@ const std::vector<int>* ArvoreIntervaloFilmes::buscarExato(int valor) const {
 }
 
 // Busca por intervalo
-std::vector<int> ArvoreIntervaloFilmes::buscarIntervalo(int valor_min, int valor_max) const {
+std::vector<int> ArvoreBusca::buscarIntervalo(int valor_min, int valor_max) const {
     std::vector<int> resultado;
+
+    // Retorna vetor vazio em caso de valores negativos absurdos
+    if (valor_min > valor_max || valor_max < 0 || valor_min > 2026) {
+        return resultado;
+    }
+
+    // Limitacao para evitar limites e buscas desnecessarias
+    if (valor_min < 0) 
+        valor_min = 0;
+    if (valor_max > 2026) 
+        valor_max = 2026;
+
     std::vector<NoArvore*> pilha;
     NoArvore* atual = raiz;
 
     while (atual != nullptr || !pilha.empty()) {
-        // Desce pra esquerda eliminando valores menores que o minimo
         while (atual != nullptr) {
             if (atual->chave < valor_min) {
                 atual = atual->direita;
@@ -130,18 +140,21 @@ std::vector<int> ArvoreIntervaloFilmes::buscarIntervalo(int valor_min, int valor
         atual = pilha.back();
         pilha.pop_back();
 
-        // Encerra a busca caso ultrapasse o maximo
         if (atual->chave > valor_max) {
             break;
         }
 
-        // Insere os valores no vetor resultado
         size_t tamanho = atual->indices_filmes.size();
         for (size_t i = 0; i < tamanho; ++i) {
             resultado.push_back(atual->indices_filmes[i]);
         }
 
+        if (atual->chave == 2026) {
+            break;
+        }
+
         atual = atual->direita;
+
     }
 
     return resultado;
